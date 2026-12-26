@@ -4,9 +4,11 @@ using FileCompress.Core.Services;
 
 namespace FileCompressCLI;
 
-public class Program
+class Program
 {
-    private static void Main(string[] args)
+    public static ImageFileService imageFileService { get; } = new();
+    public static ImageFileCompressionService imageCompressionService { get; } = new();
+    static void Main(string[] args)
     {
         Console.WriteLine("Enter the image path for your image: ");
         string? imagePath = Console.ReadLine();
@@ -16,8 +18,9 @@ public class Program
             return;
         }
 
-        var imageData = new ImageFileService().GetImage(imagePath);
+        var imageData = imageFileService.GetImage(imagePath);
         Console.WriteLine(imageData.ToString());
 
+        imageCompressionService.CompressImage(imageData, imageData.Directory, 75);
     }
 }

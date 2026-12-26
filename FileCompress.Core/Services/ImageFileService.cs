@@ -12,13 +12,15 @@ public class ImageFileService
         }
 
         var extentions =   new [] { ".jpg", ".png", ".jpeg" };
-        if (!File.Exists(path))
-        {
-            throw new InvalidOperationException("The provided path is invalid!");
-        }
     
         var file = new FileInfo(path);
-        if (extentions.Contains(file.Extension))
+
+        if (file == null)
+        {
+            throw new InvalidOperationException("Image file not found!");
+        }
+        
+        if (!extentions.Contains(file.Extension))
         {
             throw new InvalidOperationException("Invalid image format provided!");
         }
@@ -27,6 +29,7 @@ public class ImageFileService
         {
             Name = file.Name,
             Path = file.FullName,
+            Directory = file.Directory!.Name,
             Bytes = file.Length,
             Extention = file.Extension
         };

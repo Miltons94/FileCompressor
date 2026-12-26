@@ -1,10 +1,12 @@
-
+using FileCompress.Core.Enums;
 namespace FileCompress.Core.Models;
 public class ImageData
 {
-    public string Name { get; set; } = $"image-{DateTime.Now.ToString()}";
+    public string Name { get; set; } = string.Empty;
     public string Path { get; set; } = string.Empty;
+    public string Directory { get; set; } = string.Empty;
     public string Extention { get; set; } = string.Empty;
+    public ImageType ImageType { get; set; }
     public long Bytes { get; set; }
 
     public override string ToString()
