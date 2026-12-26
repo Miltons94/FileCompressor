@@ -1,56 +1,42 @@
 
 using FileCompress.Core.Models;
-using System.IO;
-using System.Drawing.Imaging;
-using System.Drawing;
-using System.Reflection.Metadata.Ecma335;
-using FileCompress.Core.Enums;
+using Windows.Storage.Streams;
 namespace FileCompress.Core.Services;
 
 public class ImageFileCompressionService
 {
-    public void CompressImage(ImageData image, string destinationPath, int quality = 75)
+    private readonly ImageDecoderService _decoderService;
+    private readonly ImageEncoderService _encoderService;
+    public ImageFileCompressionService(ImageEncoderService encoderService, ImageDecoderService decoderService)
     {
+        _decoderService = decoderService;
+        _encoderService = encoderService;
+    }
+    public async Task<IRandomAccessStream> CompressImageAsync(
+        ImageData imageData,
+        long quality = 75
+    )
+    {
+        if (imageData is null)
+            throw new ArgumentNullException(nameof(imageData), "Invalid image data provided!");
+
+        //validate the image quality
+        if (quality is < 1 or > 100)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(quality),
+                "Quality must be between 1 and 100.");
+        }
+
+
         try
         {
-            var bmp = new Bitmap(image.Path);
-            ImageCodecInfo imageCodecInfo = image.ImageType switch
-            {
-                ImageType.JPEG => GetCodecInfo(ImageFormat.Jpeg),
-                ImageType.JPG => GetCodecInfo(ImageFormat.Jpeg),
-                ImageType.PNG => GetCodecInfo(ImageFormat.Png),
-                _ => null
-            };
-
-            if (imageCodecInfo == null)
-            {
-                throw new Exception("Invalid image codec info!");
-            }
-
-            var encoderParameters = new EncoderParameters(1);
-            encoderParameters.Param[0] = new EncoderParameter(Encoder.Quality, quality);
-
-            if (!destinationPath.EndsWith(".jpg") || !destinationPath.EndsWith(".jpeg") || !destinationPath.EndsWith(".png"))
-            {
-                destinationPath = $"{image.Name}-compressed.{image.Extention}";
-            }
-            bmp.Save(destinationPath, imageCodecInfo, encoderParameters);
-            
-            Console.WriteLine($"Old file size: {image.Bytes}, New file size: {bmp.Size}");
-
-        } catch(Exception ex)
-        {
-            throw new Exception($"An error occured, {ex.Message}");
+            var bitmap = await _decoderService.DecodeAsync(imageData.Path);
+            return await _encoderService.EncodeAsync(bitmap, imageData.ImageType, quality);
         }
-    }
-    static ImageCodecInfo? GetCodecInfo(ImageFormat format)
-    {
-        ImageCodecInfo[] codecs = ImageCodecInfo.GetImageDecoders();
-        foreach(var codec in codecs)
+        catch(Exception ex)
         {
-            if (codec.FormatID == format.Guid)
-                return codec;
+            throw new Exception($"An error occured while trying to compress image, {ex.Message}");
         }
-        return null;
     }
 }

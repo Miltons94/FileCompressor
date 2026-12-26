@@ -1,11 +1,17 @@
-
 using FileCompress.Core.Models;
+using Windows.Graphics.Imaging;
+using Windows.Storage;
 
 namespace FileCompress.Core.Services;
 public class ImageDecoderService
 {
-    public Stream? Decode(ImageData image)
+    public async Task<SoftwareBitmap> DecodeAsync(string imagePath)
     {
-        return null;
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath, nameof(imagePath));
+        var file = await StorageFile.GetFileFromPathAsync(imagePath);
+        
+        using var stream = await file.OpenReadAsync();
+        var decoder = await BitmapDecoder.CreateAsync(stream);
+        return await decoder.GetSoftwareBitmapAsync();
     }
 }

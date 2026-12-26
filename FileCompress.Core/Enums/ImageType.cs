@@ -3,5 +3,8 @@
 {
     JPG,
     JPEG,
-    PNG
+    PNG,
+    TIFF,
+    GIF,
+    BMP
 }

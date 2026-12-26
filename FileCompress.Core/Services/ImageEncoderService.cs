@@ -1,10 +1,73 @@
+using FileCompress.Core.Enums;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
+using Windows.Foundation;
 
 namespace FileCompress.Core.Services;
 
 public class ImageEncoderService
 {
-    public Stream? GetStream()
+    public async Task<IRandomAccessStream> EncodeAsync(
+        SoftwareBitmap bitmap,
+        ImageType imageOutType,
+        long quality
+    )
     {
-        return null;
+        ArgumentNullException.ThrowIfNull(bitmap);
+
+        // Determine the output encoder.
+        Guid encoderId = imageOutType switch
+        {
+            ImageType.JPEG => BitmapEncoder.JpegEncoderId,
+            ImageType.PNG => BitmapEncoder.PngEncoderId,
+            ImageType.BMP => BitmapEncoder.BmpEncoderId,
+            ImageType.GIF => BitmapEncoder.GifEncoderId,
+            ImageType.TIFF => BitmapEncoder.TiffEncoderId,
+
+            _ => throw new NotSupportedException(
+                $"Unsupported image format: {imageOutType}")
+        };
+
+        // Create an empty output stream.
+        var stream = new InMemoryRandomAccessStream();
+
+        try
+        {
+            // Configure encoding options.
+            var options = new BitmapPropertySet();
+
+            if (imageOutType == ImageType.JPEG)
+            {
+                float normalizedQuality = Math.Clamp(quality, 1L, 100L) / 100f;
+                options.Add("ImageQuality", new BitmapTypedValue(
+                        normalizedQuality,
+                        PropertyType.Single
+                    )
+                );
+            }
+
+            // Create encoder.
+            var encoder = await BitmapEncoder.CreateAsync(
+                encoderId,
+                stream,
+                options
+            );
+
+            // Supply image pixels.
+            encoder.SetSoftwareBitmap(bitmap);
+
+            // Write encoded image into stream.
+            await encoder.FlushAsync();
+
+            // Reset stream position for reading.
+            stream.Seek(0);
+
+            return stream;
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
     }
 }

@@ -19,10 +19,14 @@ class Program
         }
 
         var imageData = storageService.GetImage(imagePath);
-        Console.WriteLine(imageData.ToString());
+        if (imageData != null)
+        {
+            Console.WriteLine(imageData.ToString());
+            Console.WriteLine("Enter the output path: (optional)");
+            string? outPath = Console.ReadLine();
+            
 
-        string outPath = Console.ReadLine();
-
-        imageCompressionService.CompressImage(imageData, outPath, 75);
+        }
+        
     }
 }
