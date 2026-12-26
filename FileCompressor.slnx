@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FileCompressCLI/FileCompressCLI.csproj" />
+  <Project Path="FileCompress.Core/FileCompress.Core.csproj" />
+</Solution>
