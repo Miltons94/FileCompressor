@@ -6,7 +6,7 @@ namespace FileCompressCLI;
 
 class Program
 {
-    public static ImageFileService imageFileService { get; } = new();
+    public static ImageStorageService storageService { get; } = new();
     public static ImageFileCompressionService imageCompressionService { get; } = new();
     static void Main(string[] args)
     {
@@ -18,9 +18,11 @@ class Program
             return;
         }
 
-        var imageData = imageFileService.GetImage(imagePath);
+        var imageData = storageService.GetImage(imagePath);
         Console.WriteLine(imageData.ToString());
 
-        imageCompressionService.CompressImage(imageData, imageData.Directory, 75);
+        string outPath = Console.ReadLine();
+
+        imageCompressionService.CompressImage(imageData, outPath, 75);
     }
 }

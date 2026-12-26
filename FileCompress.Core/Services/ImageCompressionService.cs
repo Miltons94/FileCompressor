@@ -29,6 +29,11 @@ public class ImageFileCompressionService
 
             var encoderParameters = new EncoderParameters(1);
             encoderParameters.Param[0] = new EncoderParameter(Encoder.Quality, quality);
+
+            if (!destinationPath.EndsWith(".jpg") || !destinationPath.EndsWith(".jpeg") || !destinationPath.EndsWith(".png"))
+            {
+                destinationPath = $"{image.Name}-compressed.{image.Extention}";
+            }
             bmp.Save(destinationPath, imageCodecInfo, encoderParameters);
             
             Console.WriteLine($"Old file size: {image.Bytes}, New file size: {bmp.Size}");
