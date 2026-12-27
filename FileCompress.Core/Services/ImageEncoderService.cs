@@ -10,7 +10,7 @@ public class ImageEncoderService
     public async Task<IRandomAccessStream> EncodeAsync(
         SoftwareBitmap bitmap,
         ImageType imageOutType,
-        long quality
+        ulong quality
     )
     {
         ArgumentNullException.ThrowIfNull(bitmap);

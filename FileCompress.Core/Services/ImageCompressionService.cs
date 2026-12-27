@@ -1,8 +1,9 @@
 
+using FileCompress.Core.Interfaces;
 using FileCompress.Core.Models;
 namespace FileCompress.Core.Services;
 
-public class ImageFileCompressionService
+public class ImageFileCompressionService : IImageCompressionService
 {
     private readonly ImageDecoderService _decoderService;
     private readonly ImageEncoderService _encoderService;
@@ -15,11 +16,10 @@ public class ImageFileCompressionService
     }
     public async Task<CompressionResult> CompressImageAsync(
         ImageData imageData,
-        long quality = 75
+        ulong quality = 75
     )
     {
-        if (imageData is null)
-            throw new ArgumentNullException(nameof(imageData), "Invalid image data provided!");
+        ArgumentNullException.ThrowIfNull(imageData);
 
         //validate the image quality
         if (quality is < 1 or > 100)

@@ -6,8 +6,9 @@ using Windows.Storage.Streams;
 using System.Drawing;
 using System.IO;
 using System.Globalization;
+using FileCompress.Core.Interfaces;
 namespace FileCompress.Core.Services;
-public class ImageStorageService
+public class ImageStorageService : IImageStorageService
 {
     private readonly ImageRepository _imageRepo;
     public ImageStorageService()
@@ -87,7 +88,7 @@ public class ImageStorageService
             {
                 Name = compressedFileName,
                 Path = destination.Name,
-                Bytes = (long)imageStream.Size,
+                SizeInBytes = imageStream.Size,
             },
             ErrorMessage = null,
             Success = true

@@ -1,0 +1,15 @@
+
+using System.Drawing;
+using FileCompress.Core.Models;
+using Windows.Storage.Streams;
+
+namespace FileCompress.Core.Interfaces;
+public interface IImageStorageService
+{
+    ImageData? GetImage(string filePath);
+    Task<CompressionResult> SaveCompressedImageAsync(
+        IRandomAccessStream inputStream,
+        ImageData imageData,
+        string? outPath
+    );
+}
