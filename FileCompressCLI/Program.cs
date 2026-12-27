@@ -7,7 +7,6 @@ namespace FileCompressCLI;
 class Program
 {
     public static ImageStorageService storageService { get; } = new();
-    public static ImageFileCompressionService imageCompressionService { get; } = new();
     static void Main(string[] args)
     {
         Console.WriteLine("Enter the image path for your image: ");
