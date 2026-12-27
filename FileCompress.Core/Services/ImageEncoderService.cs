@@ -2,10 +2,11 @@ using FileCompress.Core.Enums;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
 using Windows.Foundation;
+using FileCompress.Core.Interfaces;
 
 namespace FileCompress.Core.Services;
 
-public class ImageEncoderService
+public class ImageEncoderService : IImageEncoderService
 {
     public async Task<IRandomAccessStream> EncodeAsync(
         SoftwareBitmap bitmap,

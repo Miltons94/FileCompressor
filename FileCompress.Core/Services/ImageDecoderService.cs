@@ -1,9 +1,10 @@
+using FileCompress.Core.Interfaces;
 using FileCompress.Core.Models;
 using Windows.Graphics.Imaging;
 using Windows.Storage;
 
 namespace FileCompress.Core.Services;
-public class ImageDecoderService
+public class ImageDecoderService : IImageDecoderService
 {
     public async Task<SoftwareBitmap> DecodeAsync(string imagePath)
     {
