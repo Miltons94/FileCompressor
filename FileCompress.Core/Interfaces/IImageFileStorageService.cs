@@ -4,7 +4,7 @@ using FileCompress.Core.Models;
 using Windows.Storage.Streams;
 
 namespace FileCompress.Core.Interfaces;
-public interface IImageStorageService
+public interface IImageFileStorageService
 {
     ImageData? GetImage(string filePath);
     Task<CompressionResult> SaveCompressedImageAsync(

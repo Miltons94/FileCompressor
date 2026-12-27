@@ -8,10 +8,10 @@ using System.IO;
 using System.Globalization;
 using FileCompress.Core.Interfaces;
 namespace FileCompress.Core.Services;
-public class ImageStorageService : IImageStorageService
+public class ImageFileStorageService : IImageFileStorageService
 {
     private readonly ImageRepository _imageRepo;
-    public ImageStorageService()
+    public ImageFileStorageService()
     {
         _imageRepo = new ImageRepository();
     }
@@ -44,7 +44,7 @@ public class ImageStorageService : IImageStorageService
 
             outPath = Path.Combine(
                 directory,
-                $"{name}-compressed-{timestamp}{imageData.Extention}"
+                $"{name}-compressed-{timestamp}{imageData.Extension}"
             );
         }
 
@@ -88,6 +88,7 @@ public class ImageStorageService : IImageStorageService
             {
                 Name = compressedFileName,
                 Path = destination.Name,
+                Extension = imageData.Extension,
                 SizeInBytes = imageStream.Size,
             },
             ErrorMessage = null,

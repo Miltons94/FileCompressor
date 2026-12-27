@@ -7,12 +7,12 @@ public class ImageFileCompressionService : IImageCompressionService
 {
     private readonly ImageDecoderService _decoderService;
     private readonly ImageEncoderService _encoderService;
-    private readonly ImageStorageService _storageService;
+    private readonly ImageFileStorageService _storageService;
     public ImageFileCompressionService()
     {
         _decoderService = new ImageDecoderService();
         _encoderService = new ImageEncoderService();
-        _storageService = new ImageStorageService();
+        _storageService = new ImageFileStorageService();
     }
     public async Task<CompressionResult> CompressImageAsync(
         ImageData imageData,

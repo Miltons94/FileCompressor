@@ -35,7 +35,7 @@ public class ImageRepository
             Path = file.FullName,
             ImageType = imageType,
             SizeInBytes = (ulong)file.Length,
-            Extention = file.Extension
+            Extension = file.Extension
         };
         return imageFile;
     }
