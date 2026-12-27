@@ -26,11 +26,13 @@ class Program
             Console.WriteLine(imageData.ToString());
             Console.WriteLine("Enter the output path: (optional)");
             string? outPath = Console.ReadLine();
-            
-            var result = imageCompressionService.CompressImageAsync(imageData).GetAwaiter().GetResult();
+
+            Console.WriteLine("Enter your quality of choice: ");
+            bool _ = ulong.TryParse(Console.ReadLine(), out ulong quality);
+
+            var result = imageCompressionService.CompressImageAsync(imageData, quality: quality).GetAwaiter().GetResult();
             PrintCompressionSummary(result);
         }
-        
     }
     static void PrintCompressionSummary(
         CompressionResult result
@@ -41,13 +43,16 @@ class Program
 
         if (result.Success && result.Compressed != null)
         {
-            var percent = (result.Compressed.SizeInBytes / result.Original.SizeInBytes) * 100;
+            var diff = result.Original.SizeInBytes - result.Compressed.SizeInBytes;
+            var percent = (float)diff / (float)result.Original.SizeInBytes * 100.0;
             Print($"Original image snapshot: {result.Original.ToString()}");
             Print($"Final compressed image snapshot: {result.Compressed.ToString()}");
-            Print($"Your image reduced in size by {percent}%");
+            Print($"Your image reduced in size by {percent.ToString("0.00")}%");
+        } 
+        else if (result.ErrorMessage is not null)
+        {
+            Print(result.ErrorMessage);
         }
-        
-
     }
     static void Print(object data)
     {

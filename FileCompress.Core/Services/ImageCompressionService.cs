@@ -1,4 +1,5 @@
 
+using FileCompress.Core.Enums;
 using FileCompress.Core.Interfaces;
 using FileCompress.Core.Models;
 namespace FileCompress.Core.Services;
@@ -32,7 +33,8 @@ public class ImageFileCompressionService : IImageCompressionService
         try
         {
             var bitmap = await _decoderService.DecodeAsync(imageData.Path);
-            var imageStream = await _encoderService.EncodeAsync(bitmap, imageData.ImageType, quality);
+            var imageStream = await _encoderService.EncodeAsync(bitmap, ImageType.JPEG, quality);
+
             imageStream.Seek(0);
 
             var result = await _storageService.SaveCompressedImageAsync(imageStream, imageData);
@@ -40,7 +42,12 @@ public class ImageFileCompressionService : IImageCompressionService
         }
         catch(Exception ex)
         {
-            throw new Exception($"An error occured while trying to compress image, {ex.Message}");
-        }
+            return new CompressionResult{
+                ErrorMessage = $"An error occured while trying to compress image, {ex.Message}",
+                Success = false,
+                Original = imageData,
+                Compressed = null
+            };
+        };
     }
 }

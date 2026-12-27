@@ -22,7 +22,7 @@ public class ImageRepository
 
         var imageType = extension switch
         {
-            ".jpg" => ImageType.JPG,
+            ".jpg" => ImageType.JPEG,
             ".jpeg" => ImageType.JPEG,
             ".png" => ImageType.PNG,
             _ => throw new NotSupportedException(
