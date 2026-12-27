@@ -61,6 +61,7 @@ public class ImageFileStorageService : IImageFileStorageService
             }
 
             var fullOutputPath = Path.GetFullPath(outPath);
+            ValidatePathCharacters(fullOutputPath);
             var destinationDirectory = Path.GetDirectoryName(fullOutputPath)
                 ?? Environment.CurrentDirectory;
             Directory.CreateDirectory(destinationDirectory);
@@ -139,5 +140,22 @@ public class ImageFileStorageService : IImageFileStorageService
             ImageType.BMP => extension.Equals(".bmp", StringComparison.OrdinalIgnoreCase),
             _ => false
         };
+    }
+
+    private static void ValidatePathCharacters(string path)
+    {
+        var root = Path.GetPathRoot(path) ?? string.Empty;
+        var pathWithoutRoot = path[root.Length..];
+        foreach (var segment in pathWithoutRoot.Split(
+                     Path.DirectorySeparatorChar,
+                     Path.AltDirectorySeparatorChar))
+        {
+            if (segment.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            {
+                throw new ArgumentException(
+                    "The output path contains invalid characters.",
+                    nameof(path));
+            }
+        }
     }
 }

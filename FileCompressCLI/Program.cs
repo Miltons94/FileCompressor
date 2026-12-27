@@ -1,4 +1,4 @@
-using FileCompress.Core.Enums;
+﻿using FileCompress.Core.Enums;
 using FileCompress.Core.Services;
 
 namespace FileCompressCLI;

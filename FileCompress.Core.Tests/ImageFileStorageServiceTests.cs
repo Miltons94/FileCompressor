@@ -97,6 +97,37 @@ public class ImageFileStorageServiceTests
     }
 
     [Fact]
+    public async Task SaveCompressedImageAsync_RejectsOutputPathWithInvalidCharacters()
+    {
+        var directory = CreateTempDirectory();
+        var outPath = Path.Combine(directory, "invalid<name>.jpg");
+        var stream = new InMemoryRandomAccessStream();
+        var writer = stream.AsStreamForWrite();
+        await writer.WriteAsync(new byte[] { 10, 20, 30 });
+        await writer.FlushAsync();
+        var image = new ImageData
+        {
+            Name = "original.jpg",
+            Path = Path.Combine(directory, "original.jpg"),
+            Extension = ".jpg"
+        };
+
+        try
+        {
+            var exception = await Assert.ThrowsAsync<ArgumentException>(
+                () => new ImageFileStorageService()
+                    .SaveCompressedImageAsync(stream, image, outPath));
+
+            Assert.Contains("invalid characters", exception.Message);
+            Assert.Empty(Directory.GetFiles(directory));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void GetImage_ThrowsForBlankPath()
     {
         Assert.Throws<ArgumentException>(
