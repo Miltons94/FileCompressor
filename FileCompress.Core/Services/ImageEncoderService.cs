@@ -16,9 +16,17 @@ public class ImageEncoderService : IImageEncoderService
     {
         ArgumentNullException.ThrowIfNull(bitmap);
 
+        if (quality is < 1 or > 100)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(quality),
+                "Quality must be between 1 and 100.");
+        }
+
         // Determine the output encoder.
         Guid encoderId = imageOutType switch
         {
+            ImageType.JPG => BitmapEncoder.JpegEncoderId,
             ImageType.JPEG => BitmapEncoder.JpegEncoderId,
             ImageType.PNG => BitmapEncoder.PngEncoderId,
             ImageType.BMP => BitmapEncoder.BmpEncoderId,

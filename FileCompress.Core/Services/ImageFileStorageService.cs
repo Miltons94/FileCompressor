@@ -3,7 +3,6 @@ using FileCompress.Core.Models;
 using FileCompress.Core.Enums;
 using FileCompress.Core.Repository;
 using Windows.Storage.Streams;
-using System.Drawing;
 using System.IO;
 using System.Globalization;
 using FileCompress.Core.Interfaces;
@@ -22,78 +21,123 @@ public class ImageFileStorageService : IImageFileStorageService
     }
 
     public async Task<CompressionResult> SaveCompressedImageAsync(
-    IRandomAccessStream imageStream,
-    ImageData imageData,
-    string? outPath = null)
+        IRandomAccessStream imageStream,
+        ImageData imageData,
+        string? outPath = null,
+        ImageType? outputFormat = null)
     {
         ArgumentNullException.ThrowIfNull(imageStream);
         ArgumentNullException.ThrowIfNull(imageData);
 
-        // Generate a destination path if one wasn't provided.
-        if (outPath is null)
+        string? temporaryPath = null;
+        try
         {
-            var directory = Path.GetDirectoryName(imageData.Path)
-                ?? Environment.CurrentDirectory;
+            var outputExtension = outputFormat.HasValue
+                ? GetExtension(outputFormat.Value)
+                : imageData.Extension;
 
-            var name = Path.GetFileNameWithoutExtension(imageData.Name);
-
-            var timestamp = DateTime.Now.ToString(
-                "yyyyMMdd-HHmmss-fff",
-                CultureInfo.InvariantCulture
-            );
-
-            outPath = Path.Combine(
-                directory,
-                $"{name}-compressed-{timestamp}{imageData.Extension}"
-            );
-        }
-
-        ArgumentException.ThrowIfNullOrWhiteSpace(outPath);
-
-        var destinationDirectory = Path.GetDirectoryName(
-            Path.GetFullPath(outPath)
-        );
-
-        if (!string.IsNullOrEmpty(destinationDirectory))
-        {
-            Directory.CreateDirectory(destinationDirectory);
-        }
-
-        // Rewind the stream before reading.
-        imageStream.Seek(0);
-
-        // Open destination file.
-        await using var destination = new FileStream(
-            outPath,
-            FileMode.CreateNew,
-            FileAccess.Write,
-            FileShare.None,
-            bufferSize: 81920,
-            useAsync: true
-        );
-
-        // Convert WinRT stream into a .NET Stream.
-        // This method takes ownership of the supplied image stream.
-        using var source = imageStream.AsStreamForRead();
-
-        // Copy encoded image data to disk.
-        await source.CopyToAsync(destination);
-
-        await destination.FlushAsync();
-        var compressedFileName = Path.GetFileNameWithoutExtension(destination.Name);
-        var compressionResult = new CompressionResult
-        {
-            Original = imageData,
-            Compressed = new ImageData
+            if (outPath is null)
             {
-                Name = compressedFileName,
-                Path = destination.Name,
-                Extension = imageData.Extension,
-                SizeInBytes = imageStream.Size,
-            },
-            ErrorMessage = null,
-            Success = true
+                var directory = Path.GetDirectoryName(imageData.Path)
+                    ?? Environment.CurrentDirectory;
+                var name = Path.GetFileNameWithoutExtension(imageData.Name);
+                var timestamp = DateTime.Now.ToString(
+                    "yyyyMMdd-HHmmss-fff",
+                    CultureInfo.InvariantCulture);
+
+                outPath = Path.Combine(
+                    directory,
+                    $"{name}-compressed-{timestamp}{outputExtension}");
+            }
+
+            ArgumentException.ThrowIfNullOrWhiteSpace(outPath);
+
+            if (outputFormat.HasValue &&
+                !HasMatchingExtension(outPath, outputFormat.Value))
+            {
+                throw new ArgumentException(
+                    $"The output path extension must match {outputFormat.Value}.",
+                    nameof(outPath));
+            }
+
+            var fullOutputPath = Path.GetFullPath(outPath);
+            var destinationDirectory = Path.GetDirectoryName(fullOutputPath)
+                ?? Environment.CurrentDirectory;
+            Directory.CreateDirectory(destinationDirectory);
+            temporaryPath = Path.Combine(
+                destinationDirectory,
+                $".filecompress-{Guid.NewGuid():N}.tmp");
+
+            imageStream.Seek(0);
+            await using (var destination = new FileStream(
+                temporaryPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                bufferSize: 81920,
+                useAsync: true))
+            {
+                using var source = imageStream.AsStreamForRead();
+                await source.CopyToAsync(destination);
+                await destination.FlushAsync();
+            }
+
+            File.Move(temporaryPath, fullOutputPath);
+            temporaryPath = null;
+
+            var compressedExtension = Path.GetExtension(fullOutputPath);
+            return new CompressionResult
+            {
+                Original = imageData,
+                Compressed = new ImageData
+                {
+                    Name = Path.GetFileNameWithoutExtension(fullOutputPath),
+                    Path = fullOutputPath,
+                    Extension = compressedExtension,
+                    ImageType = outputFormat ?? imageData.ImageType,
+                    SizeInBytes = (ulong)new FileInfo(fullOutputPath).Length
+                },
+                ErrorMessage = null,
+                Success = true
+            };
+        }
+        finally
+        {
+            imageStream.Dispose();
+            if (temporaryPath is not null && File.Exists(temporaryPath))
+            {
+                File.Delete(temporaryPath);
+            }
+        }
+    }
+
+    private static string GetExtension(ImageType imageType) =>
+        imageType switch
+        {
+            ImageType.JPG or ImageType.JPEG => ".jpg",
+            ImageType.PNG => ".png",
+            ImageType.TIFF => ".tiff",
+            ImageType.GIF => ".gif",
+            ImageType.BMP => ".bmp",
+            _ => throw new NotSupportedException(
+                $"Unsupported image format: {imageType}")
         };
-        return compressionResult;
+
+    private static bool HasMatchingExtension(string path, ImageType imageType)
+    {
+        var extension = Path.GetExtension(path);
+        return imageType switch
+        {
+            ImageType.JPG or ImageType.JPEG =>
+                extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase),
+            ImageType.PNG => extension.Equals(".png", StringComparison.OrdinalIgnoreCase),
+            ImageType.TIFF =>
+                extension.Equals(".tif", StringComparison.OrdinalIgnoreCase) ||
+                extension.Equals(".tiff", StringComparison.OrdinalIgnoreCase),
+            ImageType.GIF => extension.Equals(".gif", StringComparison.OrdinalIgnoreCase),
+            ImageType.BMP => extension.Equals(".bmp", StringComparison.OrdinalIgnoreCase),
+            _ => false
+        };
     }
 }

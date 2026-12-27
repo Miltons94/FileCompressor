@@ -1,5 +1,5 @@
 
-using System.Drawing;
+using FileCompress.Core.Enums;
 using FileCompress.Core.Models;
 using Windows.Storage.Streams;
 
@@ -10,6 +10,7 @@ public interface IImageFileStorageService
     Task<CompressionResult> SaveCompressedImageAsync(
         IRandomAccessStream inputStream,
         ImageData imageData,
-        string? outPath
+        string? outPath,
+        ImageType? outputFormat = null
     );
 }
